@@ -18,6 +18,7 @@ html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 -apple-sy
 header.top{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
 header.top h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #saved{font-size:12px;opacity:.85}
+#net{font-size:12px;background:#d33a3a;padding:2px 9px;border-radius:999px}
 .hb{background:rgba(255,255,255,.18);border:0;color:#fff;font-size:26px;line-height:1;width:40px;height:40px;border-radius:10px}
 .view{display:none;max-width:760px;margin:0 auto;padding:12px 14px calc(100px + env(safe-area-inset-bottom))}
 .view.on{display:block}
@@ -44,6 +45,7 @@ section.card h2{font-size:16px;margin:0 0 4px;color:var(--pri)}
 .btn.dng{background:#fff;color:var(--dng);border:1.5px solid var(--dng)}
 .btn.sm{padding:8px 12px;font-size:14px}
 .btn.full{width:100%}
+.btn:disabled{opacity:.6}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .seg{display:flex;gap:8px}.seg label{flex:1}.seg input{display:none}
 .seg span{display:block;text-align:center;padding:11px 4px;border:1px solid var(--bd);border-radius:10px;background:#fff}
@@ -70,16 +72,19 @@ nav#nav button.on{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(
 #fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:32px;box-shadow:0 4px 14px rgba(11,94,215,.45);z-index:31;display:flex;align-items:center;justify-content:center}
 .ov{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column}
 .ov.on{display:flex}
-.ov video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
 .ov .bar{display:flex;align-items:center;justify-content:space-around;gap:8px;padding:14px 10px calc(14px + env(safe-area-inset-bottom));background:#111}
 .ghost{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:12px 14px;font:inherit;font-size:15px}
-.shutter{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:#e33;box-shadow:0 0 0 3px #111 inset}
 #scWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
 #scCv{touch-action:none;display:block}
 .ov .tip{color:#fff;text-align:center;font-size:14px;padding:calc(10px + env(safe-area-inset-top)) 10px 0}
 .ov label.chk{color:#fff;font-size:14px;display:flex;align-items:center;gap:6px}
 .ov label.chk input{width:auto}
 #lbImg{flex:1;min-height:0;width:100%;object-fit:contain}
+#login{position:fixed;inset:0;background:var(--bg);z-index:150;display:none;align-items:center;justify-content:center;padding:20px}
+#login.on{display:flex}
+.lgbox{width:100%;max-width:380px;text-align:center}
+.lgbox h2{color:var(--pri);margin:0 0 6px}
+#lgErr{color:var(--dng);font-size:14px;min-height:20px;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#17212bee;color:#fff;padding:11px 16px;border-radius:12px;z-index:200;font-size:14px;max-width:90%;display:none;text-align:center}
 </style>
 </head>
@@ -88,6 +93,7 @@ nav#nav button.on{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(
 <header class="top">
   <button id="btnBack" class="hb" data-act="back" hidden aria-label="Voltar">‹</button>
   <h1 id="ttl">Pacientes</h1>
+  <span id="net" hidden>offline</span>
   <span id="saved"></span>
 </header>
 
@@ -105,8 +111,14 @@ nav#nav button.on{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(
 
   <div class="view" id="view-more">
     <section class="card">
+      <h2>Conta</h2>
+      <p class="hint" id="who"></p>
+      <p class="hint">Os pacientes são sincronizados automaticamente entre todos os aparelhos que entrarem com as contas autorizadas.</p>
+      <button class="btn out" data-act="logout">Sair da conta</button>
+    </section>
+    <section class="card">
       <h2>Backup dos dados</h2>
-      <p class="hint">Os dados ficam salvos somente neste aparelho. Faça backup com frequência e use o arquivo para passar os dados para outro aparelho ou para o seu colega.</p>
+      <p class="hint">Faça um backup de vez em quando como segurança extra. Importar envia os pacientes do arquivo para a nuvem.</p>
       <div class="row2">
         <button class="btn" data-act="export">Exportar backup</button>
         <button class="btn out" data-act="import">Importar backup</button>
@@ -126,16 +138,20 @@ nav#nav button.on{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(
 <nav id="nav">
   <button data-act="tab" data-tab="list" class="on">Pacientes</button>
   <button data-act="tab" data-tab="arch">Arquivo</button>
-  <button data-act="tab" data-tab="more">Backup</button>
+  <button data-act="tab" data-tab="more">Conta</button>
 </nav>
 
-<!-- Câmera ao vivo -->
-<div class="ov" id="ovCam">
-  <video id="vid" playsinline muted autoplay></video>
-  <div class="bar">
-    <button class="ghost" data-act="camClose">Cancelar</button>
-    <button class="shutter" data-act="camShot" aria-label="Tirar foto"></button>
-    <button class="ghost" data-act="camFlip">Virar câmera</button>
+<!-- Login -->
+<div id="login" class="on">
+  <div class="lgbox">
+    <h2>Neurocirurgia</h2>
+    <p class="hint" id="lgMsg">Carregando…</p>
+    <form id="lgForm" hidden>
+      <input type="email" id="lgEmail" placeholder="E-mail" autocomplete="username" required>
+      <input type="password" id="lgPass" placeholder="Senha" autocomplete="current-password" required style="margin-top:10px">
+      <button class="btn full" id="lgBtn" style="margin-top:12px">Entrar</button>
+    </form>
+    <div id="lgErr"></div>
   </div>
 </div>
 
@@ -162,27 +178,38 @@ nav#nav button.on{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(
   </div>
 </div>
 
-<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fileGal" accept="image/*" hidden>
 <div id="toast"></div>
 
-<script>
+<script type="module">
 /* ================= CONFIG ================= */
-// Para sincronizar direto com o Google Agenda (sem abrir link), crie um "ID do cliente OAuth"
-// (tipo Aplicativo da Web) no Google Cloud, ative a Google Calendar API e cole o ID aqui.
-const CONFIG={GOOGLE_CLIENT_ID:'',TZ:'America/Sao_Paulo',DURACAO_H:3};
+const CONFIG={
+ GOOGLE_CLIENT_ID:'',TZ:'America/Sao_Paulo',DURACAO_H:3,
+ // Cole aqui os valores do "firebaseConfig" do seu projeto no Firebase
+ FIREBASE:{
+  apiKey: 'AIzaSyDxJC-jOfzr9UhCbBt2C_pMml1vJV13CQo',
+  authDomain:'neurocir-13c25.firebaseapp.com',
+  projectId:'neurocir-13c25',
+  storageBucket:'neurocir-13c25.firebasestorage.app',
+  messagingSenderId:'244228461842',
+  appId:'1:244228461842:web:d4b654db75520a3b6bcfcb'
+ }
+};
 
 /* ================= UTIL ================= */
 const $=s=>document.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const getPath=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
-const setPath=(o,p,v)=>{const k=p.split('.');let a=o;for(let i=0;i<k.length-1;i++){a=a[k[i]]=a[k[i]]||{}}a[k[k.length-1]]=v};
+const setPath=(o,p,v)=>{const k=p.split('.');let a=o;for(let i=0;i<k.length-1;i++){if(a[k[i]]==null||typeof a[k[i]]!=='object')a[k[i]]={};a=a[k[i]]}a[k[k.length-1]]=v};
+const delPath=(o,p)=>{const k=p.split('.');let a=o;for(let i=0;i<k.length-1;i++){a=a[k[i]];if(a==null)return}delete a[k[k.length-1]]};
+const sortK=v=>Array.isArray(v)?v.map(sortK):(v&&typeof v==='object')?Object.keys(v).sort().reduce((o,k)=>(o[k]=sortK(v[k]),o),{}):v;
+const eq=(a,b)=>JSON.stringify(sortK(a))===JSON.stringify(sortK(b));
 const pad=n=>String(n).padStart(2,'0');
 const fmtD=s=>s?s.split('-').reverse().join('/'):'';
 const fmtDT=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
 let toastT;
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3200)}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3600)}
 
 /* ================= DADOS ================= */
 const HOSP=['Hospital El Kadri','Hospital Cassems','Hospital Proncor','Hospital do Coração','Outros'];
@@ -199,19 +226,113 @@ const hospLabel=(h,o)=>h==='Outros'?(o||'Outros'):(h||'');
 const newPatient=()=>({id:uid(),criado:Date.now(),upd:Date.now(),nome:'',hospital:'',hospitalOutro:'',leito:'',dono:'Grupo',
  categoria:'',diagnostico:'',imgs:[],programacao:'',
  cirurgia:{ativa:false,status:'',data:'',hora:'',hospital:'',hospitalOutro:'',empresa:'',monit:'',monitor:'',gcalId:''},
- condutas:[],op:{data:'',tecnica:'',empresa:'',hospital:'',hospitalOutro:''},desf:{},arquivado:null});
-const norm=p=>{const n=newPatient();return Object.assign(n,p,{cirurgia:Object.assign(n.cirurgia,p.cirurgia),op:Object.assign(n.op,p.op),desf:p.desf||{},imgs:p.imgs||[],condutas:p.condutas||[]})};
+ condutas:{},op:{data:'',tecnica:'',empresa:'',hospital:'',hospitalOutro:''},desf:{},arquivado:null});
+const norm=p=>{
+ const n=newPatient();let c=p.condutas||{};
+ if(Array.isArray(c)){const m={};c.forEach(x=>{m[x.id||uid()]={ts:x.ts,texto:x.texto}});c=m}
+ return Object.assign(n,p,{cirurgia:Object.assign(n.cirurgia,p.cirurgia),op:Object.assign(n.op,p.op),desf:p.desf||{},imgs:p.imgs||[],condutas:c});
+};
 
-const DB={db:null,
- open(){return new Promise((res,rej)=>{const r=indexedDB.open('neurocir',1);r.onupgradeneeded=()=>r.result.createObjectStore('pac',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
- all(){return new Promise((res,rej)=>{const q=this.db.transaction('pac').objectStore('pac').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
- put(p){return new Promise((res,rej)=>{const t=this.db.transaction('pac','readwrite');t.objectStore('pac').put(p);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
- del(id){return new Promise((res,rej)=>{const t=this.db.transaction('pac','readwrite');t.objectStore('pac').delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}};
+/* achata o paciente em "caminhos" para gravar só o que mudou (evita sobrescrever o colega) */
+const isLeaf=(path,v)=>v===null||typeof v!=='object'||Array.isArray(v)||path==='arquivado'||/^condutas\.[^.]+$/.test(path);
+function flat(o,pre='',out={}){
+ for(const k in o){
+  if(!pre&&(k==='imgs'||k==='id'))continue;
+  const path=pre?pre+'.'+k:k,v=o[k];
+  if(v===undefined)continue;
+  if(isLeaf(path,v))out[path]=v;else flat(v,path,out);
+ }
+ return out;
+}
 
-let P=[],cur=null,saveT=null,flt='Todos',prevTab='list';
+let FB={},auth=null,fdb=null,unsubP=null,unsubImg=null,synced=false;
+let P=[],cur=null,base=null,saveT=null,flt='Todos',prevTab='list';
+
+const DB={
+ ref:id=>FB.doc(fdb,'pacientes',id),
+ data(p){const d=JSON.parse(JSON.stringify(p));delete d.imgs;delete d.id;return d},
+ create(p){return FB.setDoc(this.ref(p.id),this.data(p))}
+};
+
+/* ================= FIREBASE ================= */
+async function loadFB(){
+ const b='https://www.gstatic.com/firebasejs/10.12.2/';
+ const [a,u,f]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
+ Object.assign(FB,a,u,f);
+}
+function initFB(){
+ const app=FB.initializeApp(CONFIG.FIREBASE);
+ auth=FB.getAuth(app);
+ try{fdb=FB.initializeFirestore(app,{localCache:FB.persistentLocalCache({tabManager:FB.persistentMultipleTabManager()})})}
+ catch(e){fdb=FB.getFirestore(app)}
+}
+function showLogin(msg,form){$('#login').classList.add('on');$('#lgMsg').textContent=msg||'';$('#lgForm').hidden=!form}
+function hideLogin(){$('#login').classList.remove('on')}
+$('#lgForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('#lgErr').textContent='';$('#lgBtn').disabled=true;
+ try{await FB.signInWithEmailAndPassword(auth,$('#lgEmail').value.trim(),$('#lgPass').value)}
+ catch(err){
+  const m={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos.','auth/network-request-failed':'Sem conexão com a internet.'};
+  $('#lgErr').textContent=m[err.code]||('Erro: '+err.code);
+ }
+ $('#lgBtn').disabled=false;
+});
+
+function rerender(){
+ const v=document.querySelector('.view.on');if(!v)return;
+ if(v.id==='view-list')renderList();else if(v.id==='view-arch')renderArch();
+}
+function stopSync(){if(unsubP){unsubP();unsubP=null}closeImgs();synced=false}
+function startSync(){
+ stopSync();
+ unsubP=FB.onSnapshot(FB.collection(fdb,'pacientes'),snap=>{
+  const names=[];
+  snap.docChanges().forEach(c=>{
+   const id=c.doc.id;
+   if(c.type==='removed'){P=P.filter(x=>x.id!==id);return}
+   const pend=c.doc.metadata.hasPendingWrites;
+   const p=norm(Object.assign({},c.doc.data(),{id}));p.imgs=[];
+   const i=P.findIndex(x=>x.id===id);
+   if(i>=0)P[i]=p;else P.push(p);
+   if(cur&&cur.id===id&&!pend)mergeRemote(p);
+   if(!pend)names.push(p.nome);
+  });
+  if(!snap.metadata.fromCache){
+   if(synced&&names.length)toast('Atualizado pelo colega: '+names.slice(0,2).join(', ')+(names.length>2?'…':''));
+   synced=true;
+  }
+  rerender();
+ },err=>toast('Erro de sincronização: '+(err.code||err.message)));
+}
+function closeImgs(){if(unsubImg){unsubImg();unsubImg=null}}
+function watchImgs(me){
+ closeImgs();
+ unsubImg=FB.onSnapshot(FB.query(FB.collection(fdb,'imagens'),FB.where('pid','==',me.id)),s=>{
+  me.imgs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.ts-b.ts);
+  if(cur===me)renderImgs();
+ });
+}
+
+/* mescla alterações do colega no paciente aberto, sem perder o que você digitou */
+function mergeRemote(p){
+ const rf=flat(p),cf=flat(cur),b=base||{};
+ let changed=false,catChanged=false;
+ new Set([...Object.keys(rf),...Object.keys(b)]).forEach(k=>{
+  if(!eq(cf[k],b[k]))return;
+  if(eq(rf[k],cf[k]))return;
+  if(rf[k]===undefined)delPath(cur,k);else setPath(cur,k,rf[k]);
+  changed=true;if(k==='categoria')catChanged=true;
+ });
+ base=rf;
+ if(changed){
+  fillEl(ed);if(catChanged)renderDesf();renderCond();updateVis();
+  $('#ttl').textContent=cur.nome||'Novo paciente';
+  toast('Este paciente foi atualizado pelo colega');
+ }
+}
 
 /* ================= NAVEGAÇÃO ================= */
-const TITLES={list:'Pacientes',arch:'Arquivo',more:'Backup e ajuda'};
+const TITLES={list:'Pacientes',arch:'Arquivo',more:'Conta e backup'};
 function go(v){
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='view-'+v));
  if(v!=='edit'){prevTab=v;$('#ttl').textContent=TITLES[v];$('#saved').textContent=''}
@@ -278,7 +399,7 @@ function buildEditor(){
   <select data-f="categoria"><option value="">Selecione…</option>${CATS.map(c=>`<option>${c[0]}</option>`).join('')}</select>
   <label class="f">Diagnóstico</label><textarea data-f="diagnostico" placeholder="Descreva o diagnóstico"></textarea>
   <label class="f">Exames (imagens)</label>
-  <div class="row2"><button class="btn" data-act="addCam">📷 Câmera</button><button class="btn out" data-act="addGal">Galeria</button></div>
+  <button class="btn full" data-act="addImg">Adicionar imagem (foto ou galeria)</button>
   <div class="thumbs" id="thumbs"></div>
  </section>
 
@@ -326,7 +447,7 @@ function buildEditor(){
  <section class="card"><h2>Desfecho</h2><div id="desfBox"></div></section>
 
  <section class="card" id="altaBox"><h2>Alta</h2>
-  <p class="hint">Ao confirmar, o paciente sai da lista e vai para a aba Arquivo.</p>
+  <p class="hint">Ao confirmar, o paciente sai da lista e vai para a aba Arquivo (para os dois).</p>
   <div class="row2">
    <button class="btn out" data-act="alta" data-tipo="Alta hospitalar">Alta hospitalar</button>
    <button class="btn out" data-act="alta" data-tipo="Alta da equipe">Alta da equipe</button>
@@ -339,7 +460,7 @@ function fillEl(root){
   const v=getPath(cur,el.dataset.f);
   if(el.type==='checkbox')el.checked=!!v;
   else if(el.type==='radio')el.checked=(el.value===v);
-  else el.value=v==null?'':v;
+  else{const s=v==null?'':String(v);if(el.value!==s)el.value=s}
  });
 }
 const show=(s,on)=>{const e=$(s);if(e)e.hidden=!on};
@@ -368,21 +489,23 @@ function renderDesf(){
  fillEl(box);
 }
 function renderImgs(){
- $('#thumbs').innerHTML=cur.imgs.length?cur.imgs.map((m,i)=>`<button class="th" data-act="imgOpen" data-i="${i}"><img src="${m.data}" alt=""></button>`).join(''):'';
- if(!cur.imgs.length)$('#thumbs').innerHTML='<p class="hint" style="grid-column:1/-1">Nenhuma imagem adicionada.</p>';
+ $('#thumbs').innerHTML=cur.imgs.length?cur.imgs.map((m,i)=>`<button class="th" data-act="imgOpen" data-i="${i}"><img src="${m.data}" alt=""></button>`).join(''):'<p class="hint" style="grid-column:1/-1">Nenhuma imagem adicionada.</p>';
 }
 function renderCond(){
- const L=[...cur.condutas].sort((a,b)=>b.ts-a.ts);
+ const L=Object.entries(cur.condutas||{}).map(([id,c])=>({id,...c})).sort((a,b)=>b.ts-a.ts);
  $('#condList').innerHTML=L.map(c=>`<div class="cd"><div class="cd-h"><span>${fmtDT(c.ts)}</span><span><button class="lnk" data-act="condEdit" data-id="${c.id}">editar</button><button class="lnk dng" data-act="condDel" data-id="${c.id}">excluir</button></span></div><div>${esc(c.texto).replace(/\n/g,'<br>')}</div></div>`).join('')||'<p class="hint">Nenhuma conduta registrada.</p>';
 }
 function openEdit(p){
- cur=p||newPatient();
+ closeImgs();
+ if(p){cur=JSON.parse(JSON.stringify(p));cur.imgs=[];base=flat(p);watchImgs(cur)}
+ else{cur=newPatient();base=null}
  fillEl(ed);renderImgs();renderCond();renderDesf();updateVis();
  $('#condNew').value='';
  $('#ttl').textContent=cur.nome||'Novo paciente';
  $('#saved').textContent=p?'':'Informe o nome';
  go('edit');
 }
+function leaveEdit(){flush();closeImgs();cur=null;base=null}
 
 function onChange(f){
  if(f==='categoria')renderDesf();
@@ -402,14 +525,29 @@ function scheduleSave(){
  if(!cur)return;
  if(!cur.nome.trim()){$('#saved').textContent='Informe o nome';return}
  $('#saved').textContent='Salvando…';
- clearTimeout(saveT);saveT=setTimeout(flush,500);
+ clearTimeout(saveT);saveT=setTimeout(flush,600);
 }
-async function flush(){
+function diff(now,b){
+ const u={};let n=0;
+ for(const k in now)if(k!=='upd'&&!eq(now[k],b[k])){u[k]=now[k];n++}
+ for(const k in b)if(k!=='upd'&&!(k in now)){u[k]=FB.deleteField();n++}
+ return[u,n];
+}
+function flush(){
  clearTimeout(saveT);saveT=null;
- if(!cur||!cur.nome.trim())return;
- cur.upd=Date.now();
- try{await DB.put(cur);if(!P.includes(cur))P.push(cur);$('#saved').textContent='Salvo ✓'}
- catch(e){$('#saved').textContent='Erro ao salvar';toast('Erro ao salvar. Espaço do aparelho pode estar cheio.')}
+ if(!cur||!cur.nome.trim()||!fdb)return;
+ const me=cur;let pr=null;
+ if(!base){
+  me.upd=Date.now();pr=DB.create(me);base=flat(me);watchImgs(me);
+ }else{
+  const [u,n]=diff(flat(me),base);
+  if(!n)return;
+  me.upd=Date.now();u.upd=me.upd;base=flat(me);
+  pr=FB.updateDoc(DB.ref(me.id),u);
+ }
+ $('#saved').textContent=navigator.onLine?'Enviando…':'Salvo no aparelho';
+ pr.then(()=>{if(cur===me)$('#saved').textContent='Sincronizado ✓'})
+  .catch(e=>{toast('Não foi possível sincronizar: '+(e.code||e.message));if(cur===me)$('#saved').textContent='Erro ao sincronizar'});
 }
 
 /* ================= GOOGLE AGENDA ================= */
@@ -455,14 +593,7 @@ function downloadIcs(){
 }
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 
-/* ================= CÂMERA ================= */
-let camStream=null,camFacing='environment';
-async function camStart(){
- camStop();
- camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:2560},height:{ideal:1920}},audio:false});
- const v=$('#vid');v.srcObject=camStream;await v.play();
-}
-function camStop(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null}
+/* ================= IMAGENS ================= */
 async function loadFile(file){
  if(!file)return;
  const img=new Image();
@@ -470,8 +601,19 @@ async function loadFile(file){
  img.onerror=()=>toast('Não foi possível abrir a imagem');
  img.src=URL.createObjectURL(file);
 }
-$('#fileCam').addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''});
 $('#fileGal').addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''});
+
+/* comprime para caber no limite de ~1 MB por documento do banco */
+function jpegSmall(cv){
+ let c=cv,q=80;
+ for(let i=0;i<10;i++){
+  const d=c.toDataURL('image/jpeg',q/100);
+  if(d.length<900000)return d;
+  if(q>50)q-=10;
+  else{const n=document.createElement('canvas');n.width=Math.round(c.width*.8);n.height=Math.round(c.height*.8);n.getContext('2d').drawImage(c,0,0,n.width,n.height);c=n}
+ }
+ return c.toDataURL('image/jpeg',.5);
+}
 
 /* ================= SCANNER ================= */
 const SC={src:null,pts:[],scale:1,drag:-1};
@@ -572,39 +714,36 @@ const ACT={
  flt:el=>{flt=el.dataset.v;renderList()},
  new:()=>openEdit(null),
  open:el=>openEdit(P.find(p=>p.id===el.dataset.id)),
- back:async()=>{await flush();if(cur&&!cur.nome.trim())cur=null;cur=null;go(prevTab)},
- addCam:async()=>{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){$('#fileCam').click();return}
-  $('#ovCam').classList.add('on');
-  try{await camStart()}
-  catch(e){$('#ovCam').classList.remove('on');toast('Não consegui abrir a câmera interna. Verifique a permissão do navegador.');$('#fileCam').click()}
- },
- addGal:()=>$('#fileGal').click(),
- camClose:()=>{camStop();$('#ovCam').classList.remove('on')},
- camFlip:async()=>{camFacing=camFacing==='environment'?'user':'environment';try{await camStart()}catch(e){toast('Não foi possível trocar de câmera')}},
- camShot:()=>{
-  const v=$('#vid');if(!v.videoWidth)return;
-  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
-  camStop();$('#ovCam').classList.remove('on');openScanner(c);
+ back:()=>{leaveEdit();go(prevTab)},
+ addImg:()=>{
+  if(!cur.nome.trim()){toast('Preencha o nome do paciente antes de adicionar imagens');return}
+  $('#fileGal').click();
  },
  scCancel:()=>$('#ovSc').classList.remove('on'),
  scRot:()=>{const o=SC.src,c=document.createElement('canvas');c.width=o.height;c.height=o.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(o,0,0);SC.src=c;resetPts(false);layout()},
  scFull:()=>{resetPts(true);drawSc()},
  scOk:()=>{
+  if(!cur||!cur.nome.trim()){toast('Preencha o nome do paciente antes de adicionar imagens');return}
   const out=warp(SC.src,SC.pts,1600);if($('#scEnh').checked)enhance(out);
-  cur.imgs.push({id:uid(),ts:Date.now(),data:out.toDataURL('image/jpeg',.85)});
-  $('#ovSc').classList.remove('on');renderImgs();scheduleSave();toast('Imagem adicionada');
+  flush();
+  const data=jpegSmall(out),id=uid();
+  FB.setDoc(FB.doc(fdb,'imagens',id),{pid:cur.id,ts:Date.now(),data}).catch(()=>toast('Não foi possível salvar a imagem'));
+  $('#ovSc').classList.remove('on');toast('Imagem adicionada');
  },
  imgOpen:el=>{lbIdx=+el.dataset.i;$('#lbImg').src=cur.imgs[lbIdx].data;$('#ovLb').classList.add('on')},
  lbClose:()=>$('#ovLb').classList.remove('on'),
- lbDel:()=>{if(!confirm('Excluir esta imagem?'))return;cur.imgs.splice(lbIdx,1);$('#ovLb').classList.remove('on');renderImgs();scheduleSave()},
+ lbDel:()=>{
+  if(!confirm('Excluir esta imagem?'))return;
+  FB.deleteDoc(FB.doc(fdb,'imagens',cur.imgs[lbIdx].id)).catch(()=>toast('Erro ao excluir imagem'));
+  $('#ovLb').classList.remove('on');
+ },
  lbDl:async()=>{const b=await (await fetch(cur.imgs[lbIdx].data)).blob();dl(b,`exame-${cur.nome.replace(/\s+/g,'_')}-${lbIdx+1}.jpg`)},
  addCond:()=>{
   const t=$('#condNew').value.trim();if(!t)return;
-  cur.condutas.push({id:uid(),ts:Date.now(),texto:t});$('#condNew').value='';renderCond();scheduleSave();
+  cur.condutas[uid()]={ts:Date.now(),texto:t};$('#condNew').value='';renderCond();scheduleSave();
  },
- condDel:el=>{if(!confirm('Excluir esta conduta?'))return;cur.condutas=cur.condutas.filter(c=>c.id!==el.dataset.id);renderCond();scheduleSave()},
- condEdit:el=>{const c=cur.condutas.find(x=>x.id===el.dataset.id);const t=prompt('Editar conduta',c.texto);if(t!==null&&t.trim()){c.texto=t.trim();renderCond();scheduleSave()}},
+ condDel:el=>{if(!confirm('Excluir esta conduta?'))return;delete cur.condutas[el.dataset.id];renderCond();scheduleSave()},
+ condEdit:el=>{const c=cur.condutas[el.dataset.id];const t=prompt('Editar conduta',c.texto);if(t!==null&&t.trim()){cur.condutas[el.dataset.id]={ts:c.ts,texto:t.trim()};renderCond();scheduleSave()}},
  copySched:()=>{
   const c=cur.cirurgia;
   Object.assign(cur.op,{data:c.data||cur.op.data,empresa:c.empresa||cur.op.empresa,hospital:c.hospital||cur.op.hospital,hospitalOutro:c.hospitalOutro||cur.op.hospitalOutro});
@@ -612,16 +751,34 @@ const ACT={
  },
  gcal:()=>addToGoogle(),
  ics:()=>downloadIcs(),
- alta:async el=>{
+ alta:el=>{
   const tipo=el.dataset.tipo;if(!cur.nome.trim())return;
   if(!confirm(`Registrar "${tipo}" para ${cur.nome}?\nO paciente sairá da lista e irá para a aba Arquivo.`))return;
-  cur.arquivado={tipo,ts:Date.now()};await flush();cur=null;go('arch');toast(tipo+' registrada. Paciente enviado ao Arquivo.');
+  cur.arquivado={tipo,ts:Date.now()};leaveEdit();go('arch');toast(tipo+' registrada. Paciente enviado ao Arquivo.');
  },
- reativar:async()=>{cur.arquivado=null;await flush();cur=null;go('list');toast('Paciente reativado')},
- reativarId:async el=>{const p=P.find(x=>x.id===el.dataset.id);p.arquivado=null;p.upd=Date.now();await DB.put(p);renderArch();toast('Paciente reativado')},
- delId:async el=>{const p=P.find(x=>x.id===el.dataset.id);if(!confirm(`Excluir definitivamente ${p.nome}? Isso não pode ser desfeito.`))return;await DB.del(p.id);P=P.filter(x=>x!==p);renderArch()},
- export:()=>{dl(new Blob([JSON.stringify(P)],{type:'application/json'}),`neurocirurgia-backup-${new Date().toISOString().slice(0,10)}.json`);toast('Backup exportado')},
- import:()=>$('#fileImp').click()
+ reativar:()=>{cur.arquivado=null;leaveEdit();go('list');toast('Paciente reativado')},
+ reativarId:el=>{FB.updateDoc(DB.ref(el.dataset.id),{arquivado:null,upd:Date.now()}).catch(()=>toast('Erro ao reativar'));toast('Paciente reativado')},
+ delId:async el=>{
+  const p=P.find(x=>x.id===el.dataset.id);
+  if(!confirm(`Excluir definitivamente ${p.nome}? Isso apaga para os dois e não pode ser desfeito.`))return;
+  try{
+   const s=await FB.getDocs(FB.query(FB.collection(fdb,'imagens'),FB.where('pid','==',p.id)));
+   s.forEach(d=>FB.deleteDoc(d.ref));
+   FB.deleteDoc(DB.ref(p.id));
+  }catch(e){toast('Erro ao excluir')}
+ },
+ export:async()=>{
+  toast('Preparando backup…');
+  try{
+   const s=await FB.getDocs(FB.collection(fdb,'imagens')),by={};
+   s.forEach(d=>{const x=d.data();(by[x.pid]=by[x.pid]||[]).push({id:d.id,ts:x.ts,data:x.data})});
+   const out=P.map(p=>({...p,imgs:by[p.id]||[]}));
+   dl(new Blob([JSON.stringify(out)],{type:'application/json'}),`neurocirurgia-backup-${new Date().toISOString().slice(0,10)}.json`);
+   toast('Backup exportado');
+  }catch(e){toast('Não foi possível gerar o backup agora')}
+ },
+ import:()=>$('#fileImp').click(),
+ logout:()=>{if(confirm('Sair da conta neste aparelho?'))FB.signOut(auth)}
 };
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-act]');if(!el)return;
@@ -631,12 +788,20 @@ $('#fileImp').addEventListener('change',async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{
   const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;
-  for(const raw of arr){const p=norm(raw);await DB.put(p);const i=P.findIndex(x=>x.id===p.id);if(i>=0)P[i]=p;else P.push(p)}
-  toast(`${arr.length} paciente(s) importado(s)`);renderList();
+  let fail=0;
+  for(const raw of arr){
+   const p=norm(raw);
+   DB.create(p).catch(()=>fail++);
+   for(const im of p.imgs){
+    if(!im.data)continue;
+    FB.setDoc(FB.doc(fdb,'imagens',im.id||uid()),{pid:p.id,ts:im.ts||Date.now(),data:im.data}).catch(()=>fail++);
+   }
+  }
+  toast(`${arr.length} paciente(s) enviado(s) para a nuvem`+(fail?` (${fail} falha(s))`:''));
  }catch(err){toast('Arquivo de backup inválido')}
 });
 
-/* ================= PWA ================= */
+/* ================= PWA / REDE ================= */
 (function(){
  const mk=n=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#0b5ed7';x.fillRect(0,0,n,n);x.fillStyle='#fff';x.font=`bold ${n*.48}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('NC',n/2,n/2+n*.03);return c.toDataURL('image/png')};
  $('#appleIcon').href=mk(180);
@@ -646,13 +811,21 @@ $('#fileImp').addEventListener('change',async e=>{
  l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
  document.head.appendChild(l);
  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
- if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+ const net=()=>{$('#net').hidden=navigator.onLine};
+ addEventListener('online',net);addEventListener('offline',net);net();
 })();
 
 /* ================= INÍCIO ================= */
 (async()=>{
- try{await DB.open();P=(await DB.all()).map(norm)}catch(e){toast('Armazenamento local indisponível neste navegador');P=[]}
  buildEditor();go('list');
+ if(CONFIG.FIREBASE.apiKey.startsWith('COLE')){showLogin('Falta configurar o Firebase: preencha o bloco CONFIG.FIREBASE no começo do código.',false);return}
+ try{await loadFB()}
+ catch(e){showLogin('Não foi possível carregar. Conecte-se à internet e abra de novo.',false);return}
+ try{initFB()}catch(e){showLogin('Configuração do Firebase inválida: '+e.message,false);return}
+ FB.onAuthStateChanged(auth,u=>{
+  if(u){hideLogin();$('#who').textContent='Conectado como '+u.email;startSync()}
+  else{stopSync();cur=null;base=null;P=[];go('list');showLogin('Entre com sua conta para ver os pacientes.',true)}
+ });
 })();
 </script>
 </body>
