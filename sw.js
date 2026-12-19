@@ -1,4 +1,4 @@
-const C='neurocir-v1';
+const C='neurocir-v2';
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html'])).catch(()=>{}));
   self.skipWaiting();
@@ -9,9 +9,12 @@ self.addEventListener('activate',e=>{
 });
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  const ok=u.origin===location.origin||u.hostname==='www.gstatic.com';
+  if(e.request.method!=='GET'||!ok)return;
   e.respondWith(
-    fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r})
-    .catch(()=>caches.match(e.request))
+    fetch(e.request).then(r=>{
+      if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}
+      return r;
+    }).catch(()=>caches.match(e.request))
   );
 });
