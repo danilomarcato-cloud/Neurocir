@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b5ed7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NeuroCir">
+<title>Neurocirurgia – Pacientes</title>
+<link rel="apple-touch-icon" id="appleIcon">
+<style>
+:root{--pri:#0b5ed7;--bg:#f2f5f9;--card:#fff;--txt:#17212b;--mut:#66758a;--bd:#d9e0e8;--ok:#1e9e5a;--warn:#c97a00;--dng:#d33a3a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header.top{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header.top h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#saved{font-size:12px;opacity:.85}
+.hb{background:rgba(255,255,255,.18);border:0;color:#fff;font-size:26px;line-height:1;width:40px;height:40px;border-radius:10px}
+.view{display:none;max-width:760px;margin:0 auto;padding:12px 14px calc(100px + env(safe-area-inset-bottom))}
+.view.on{display:block}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--txt)}
+textarea{min-height:90px;resize:vertical}
+label.f{display:block;margin:14px 0 5px;font-size:13px;font-weight:600;color:var(--mut)}
+.search{margin-bottom:10px}
+.chips{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto}
+.chip{padding:8px 14px;border:1px solid var(--bd);background:#fff;border-radius:999px;white-space:nowrap;font:inherit;font-size:14px}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.card,section.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+section.card h2{font-size:16px;margin:0 0 4px;color:var(--pri)}
+.pc{display:block;width:100%;text-align:left;border:0;font:inherit;color:inherit;cursor:pointer}
+.pc .n{font-weight:700;font-size:17px}
+.pc .s{color:var(--mut);font-size:14px;margin-top:2px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.b{font-size:12px;padding:3px 9px;border-radius:999px;background:#e8edf3;color:#37475a}
+.b.Danilo{background:#dbe8ff;color:#0b4db5}.b.Murillo{background:#eadbff;color:#5b2aa8}.b.Grupo{background:#e3e7ec}
+.b.ok{background:#d7f3e3;color:#12703d}.b.warn{background:#fff0d2;color:#8a5600}
+.hint{color:var(--mut);font-size:14px;margin:8px 0}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.btn{padding:13px 16px;border:0;border-radius:12px;background:var(--pri);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.btn.out{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
+.btn.dng{background:#fff;color:var(--dng);border:1.5px solid var(--dng)}
+.btn.sm{padding:8px 12px;font-size:14px}
+.btn.full{width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:8px}.seg label{flex:1}.seg input{display:none}
+.seg span{display:block;text-align:center;padding:11px 4px;border:1px solid var(--bd);border-radius:10px;background:#fff}
+.seg input:checked+span{background:var(--pri);color:#fff;border-color:var(--pri)}
+.sw{display:inline-block;margin-top:12px}.sw input{display:none}
+.sw span{display:inline-block;padding:11px 20px;border:1.5px solid var(--bd);border-radius:999px;background:#fff;font-weight:600}
+.sw input:checked+span{background:var(--pri);color:#fff;border-color:var(--pri)}
+.sub{margin-top:12px;padding:12px;border-left:4px solid var(--pri);background:#f4f8ff;border-radius:0 10px 10px 0}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.th{border:0;padding:0;border-radius:10px;overflow:hidden;aspect-ratio:1;background:#000}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.cd{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:8px;background:#fafcfe}
+.cd-h{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px}
+.lnk{background:none;border:0;color:var(--pri);font:inherit;font-size:12px;margin-left:10px;padding:0}.lnk.dng{color:var(--dng)}
+.desf-h,.desf-r{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:center;margin-top:8px}
+.desf-h{font-size:12px;font-weight:700;color:var(--mut);text-align:center}
+.desf-r label{font-size:14px}.desf-r small{display:block;color:var(--mut);font-size:11px}
+.desf-r input{padding:10px;text-align:center}
+.ttl2{font-weight:700;margin-top:8px}
+.banner{background:#fff0d2;color:#6b4300;padding:12px;border-radius:12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+nav#nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:30}
+nav#nav button{flex:1;padding:13px 4px;background:none;border:0;color:var(--mut);font:inherit;font-size:14px}
+nav#nav button.on{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(--pri)}
+#fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:32px;box-shadow:0 4px 14px rgba(11,94,215,.45);z-index:31;display:flex;align-items:center;justify-content:center}
+.ov{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column}
+.ov.on{display:flex}
+.ov video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.ov .bar{display:flex;align-items:center;justify-content:space-around;gap:8px;padding:14px 10px calc(14px + env(safe-area-inset-bottom));background:#111}
+.ghost{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:12px 14px;font:inherit;font-size:15px}
+.shutter{width:70px;height:70px;border-radius:50%;border:5px solid #fff;background:#e33;box-shadow:0 0 0 3px #111 inset}
+#scWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
+#scCv{touch-action:none;display:block}
+.ov .tip{color:#fff;text-align:center;font-size:14px;padding:calc(10px + env(safe-area-inset-top)) 10px 0}
+.ov label.chk{color:#fff;font-size:14px;display:flex;align-items:center;gap:6px}
+.ov label.chk input{width:auto}
+#lbImg{flex:1;min-height:0;width:100%;object-fit:contain}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#17212bee;color:#fff;padding:11px 16px;border-radius:12px;z-index:200;font-size:14px;max-width:90%;display:none;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button id="btnBack" class="hb" data-act="back" hidden aria-label="Voltar">‹</button>
+  <h1 id="ttl">Pacientes</h1>
+  <span id="saved"></span>
+</header>
+
+<main>
+  <div class="view on" id="view-list">
+    <input type="search" class="search" id="q" placeholder="Buscar paciente, hospital ou diagnóstico…">
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+  </div>
+
+  <div class="view" id="view-arch">
+    <input type="search" class="search" id="qa" placeholder="Buscar no arquivo…">
+    <div id="archList"></div>
+  </div>
+
+  <div class="view" id="view-more">
+    <section class="card">
+      <h2>Backup dos dados</h2>
+      <p class="hint">Os dados ficam salvos somente neste aparelho. Faça backup com frequência e use o arquivo para passar os dados para outro aparelho ou para o seu colega.</p>
+      <div class="row2">
+        <button class="btn" data-act="export">Exportar backup</button>
+        <button class="btn out" data-act="import">Importar backup</button>
+      </div>
+      <input type="file" id="fileImp" accept="application/json,.json" hidden>
+    </section>
+    <section class="card">
+      <h2>Instalar como aplicativo</h2>
+      <p class="hint">iPhone: abra no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início". Android: abra no Chrome, menu ⋮ e "Instalar app" ou "Adicionar à tela inicial". Computador: use o ícone de instalar na barra de endereço do Chrome ou do Edge.</p>
+    </section>
+  </div>
+
+  <div class="view" id="view-edit"></div>
+</main>
+
+<button id="fab" data-act="new" aria-label="Novo paciente">+</button>
+<nav id="nav">
+  <button data-act="tab" data-tab="list" class="on">Pacientes</button>
+  <button data-act="tab" data-tab="arch">Arquivo</button>
+  <button data-act="tab" data-tab="more">Backup</button>
+</nav>
+
+<!-- Câmera ao vivo -->
+<div class="ov" id="ovCam">
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="bar">
+    <button class="ghost" data-act="camClose">Cancelar</button>
+    <button class="shutter" data-act="camShot" aria-label="Tirar foto"></button>
+    <button class="ghost" data-act="camFlip">Virar câmera</button>
+  </div>
+</div>
+
+<!-- Escaneamento / enquadramento -->
+<div class="ov" id="ovSc">
+  <div class="tip">Arraste os 4 cantos até as bordas do exame</div>
+  <div id="scWrap"><canvas id="scCv"></canvas></div>
+  <div class="bar">
+    <button class="ghost" data-act="scCancel">Cancelar</button>
+    <button class="ghost" data-act="scRot">Girar</button>
+    <button class="ghost" data-act="scFull">Inteira</button>
+    <label class="chk"><input type="checkbox" id="scEnh">Realçar</label>
+    <button class="btn" data-act="scOk">Recortar</button>
+  </div>
+</div>
+
+<!-- Visualizador -->
+<div class="ov" id="ovLb">
+  <img id="lbImg" alt="Exame">
+  <div class="bar">
+    <button class="ghost" data-act="lbDel">Excluir</button>
+    <button class="ghost" data-act="lbDl">Baixar</button>
+    <button class="ghost" data-act="lbClose">Fechar</button>
+  </div>
+</div>
+
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileGal" accept="image/*" hidden>
+<div id="toast"></div>
+
+<script>
+/* ================= CONFIG ================= */
+// Para sincronizar direto com o Google Agenda (sem abrir link), crie um "ID do cliente OAuth"
+// (tipo Aplicativo da Web) no Google Cloud, ative a Google Calendar API e cole o ID aqui.
+const CONFIG={GOOGLE_CLIENT_ID:'',TZ:'America/Sao_Paulo',DURACAO_H:3};
+
+/* ================= UTIL ================= */
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getPath=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const setPath=(o,p,v)=>{const k=p.split('.');let a=o;for(let i=0;i<k.length-1;i++){a=a[k[i]]=a[k[i]]||{}}a[k[k.length-1]]=v};
+const pad=n=>String(n).padStart(2,'0');
+const fmtD=s=>s?s.split('-').reverse().join('/'):'';
+const fmtDT=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3200)}
+
+/* ================= DADOS ================= */
+const HOSP=['Hospital El Kadri','Hospital Cassems','Hospital Proncor','Hospital do Coração','Outros'];
+const CATS=[
+ ['Doença degenerativa lombar','coluna'],['Doença degenerativa cervical','coluna'],
+ ['Fratura patológica osteoporótica','coluna'],['Fratura patológica oncológica','coluna'],
+ ['Tumor Cerebral','cranio'],['Doença vascular cerebral','cranio'],['Distúrbio liquórico cerebral','cranio']];
+const groupOf=c=>(CATS.find(x=>x[0]===c)||[])[1];
+const SC_CR=[['mrs','Rankin modificada (mRS)',0,6,1],['barthel','Barthel',0,100,5],['moca','MoCA',0,30,1],['mmse','Mini Mental (MEEM)',0,30,1]];
+const SC_SP=[['vas','VAS (dor)',0,10,1],['oswestry','Oswestry (%)',0,100,1],['ndi','NDI (%)',0,100,1],['nurick','Nurick',0,5,1],['mjoa','mJOA',0,18,1]];
+const STATUS=['Solicitar cirurgia','Aguardando liberação','Aguardando agendamento','Agendado'];
+const hospLabel=(h,o)=>h==='Outros'?(o||'Outros'):(h||'');
+
+const newPatient=()=>({id:uid(),criado:Date.now(),upd:Date.now(),nome:'',hospital:'',hospitalOutro:'',leito:'',dono:'Grupo',
+ categoria:'',diagnostico:'',imgs:[],programacao:'',
+ cirurgia:{ativa:false,status:'',data:'',hora:'',hospital:'',hospitalOutro:'',empresa:'',monit:'',monitor:'',gcalId:''},
+ condutas:[],op:{data:'',tecnica:'',empresa:'',hospital:'',hospitalOutro:''},desf:{},arquivado:null});
+const norm=p=>{const n=newPatient();return Object.assign(n,p,{cirurgia:Object.assign(n.cirurgia,p.cirurgia),op:Object.assign(n.op,p.op),desf:p.desf||{},imgs:p.imgs||[],condutas:p.condutas||[]})};
+
+const DB={db:null,
+ open(){return new Promise((res,rej)=>{const r=indexedDB.open('neurocir',1);r.onupgradeneeded=()=>r.result.createObjectStore('pac',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+ all(){return new Promise((res,rej)=>{const q=this.db.transaction('pac').objectStore('pac').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+ put(p){return new Promise((res,rej)=>{const t=this.db.transaction('pac','readwrite');t.objectStore('pac').put(p);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+ del(id){return new Promise((res,rej)=>{const t=this.db.transaction('pac','readwrite');t.objectStore('pac').delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}};
+
+let P=[],cur=null,saveT=null,flt='Todos',prevTab='list';
+
+/* ================= NAVEGAÇÃO ================= */
+const TITLES={list:'Pacientes',arch:'Arquivo',more:'Backup e ajuda'};
+function go(v){
+ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='view-'+v));
+ if(v!=='edit'){prevTab=v;$('#ttl').textContent=TITLES[v];$('#saved').textContent=''}
+ $('#btnBack').hidden=v!=='edit';
+ $('#nav').style.display=v==='edit'?'none':'flex';
+ $('#fab').style.display=v==='list'?'flex':'none';
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===v));
+ if(v==='list')renderList();
+ if(v==='arch')renderArch();
+ window.scrollTo(0,0);
+}
+
+/* ================= LISTAS ================= */
+function renderChips(){
+ $('#chips').innerHTML=['Todos','Danilo','Murillo','Grupo'].map(c=>`<button class="chip ${flt===c?'on':''}" data-act="flt" data-v="${c}">${c}</button>`).join('');
+}
+function cardHTML(p,arch){
+ const c=p.cirurgia;let sb='';
+ if(p.op.data)sb=`<span class="b ok">Operado em ${fmtD(p.op.data)}</span>`;
+ else if(c.ativa&&c.status)sb=`<span class="b warn">${esc(c.status)}${c.status==='Agendado'&&c.data?' · '+fmtD(c.data)+(c.hora?' '+c.hora:''):''}</span>`;
+ const loc=[hospLabel(p.hospital,p.hospitalOutro),p.leito].filter(Boolean).join(' · ');
+ return `<button class="card pc" data-act="open" data-id="${p.id}">
+  <div class="n">${esc(p.nome)}</div>
+  <div class="s">${esc(loc)||'Local não informado'}</div>
+  <div class="badges"><span class="b ${p.dono}">${p.dono}</span>${p.categoria?`<span class="b">${esc(p.categoria)}</span>`:''}${sb}
+  ${arch&&p.arquivado?`<span class="b">${esc(p.arquivado.tipo)} · ${fmtDT(p.arquivado.ts)}</span>`:''}</div></button>`;
+}
+function match(p,q){q=q.toLowerCase().trim();if(!q)return true;
+ return [p.nome,p.leito,hospLabel(p.hospital,p.hospitalOutro),p.diagnostico,p.categoria].join(' ').toLowerCase().includes(q)}
+function renderList(){
+ renderChips();
+ const L=P.filter(p=>!p.arquivado&&(flt==='Todos'||p.dono===flt)&&match(p,$('#q').value)).sort((a,b)=>b.upd-a.upd);
+ $('#list').innerHTML=L.length?`<div class="hint">${L.length} paciente${L.length>1?'s':''}</div>`+L.map(p=>cardHTML(p)).join(''):'<div class="empty">Nenhum paciente na lista.<br>Toque em + para cadastrar.</div>';
+}
+function renderArch(){
+ const L=P.filter(p=>p.arquivado&&match(p,$('#qa').value)).sort((a,b)=>b.arquivado.ts-a.arquivado.ts);
+ $('#archList').innerHTML=L.length?L.map(p=>cardHTML(p,true)+`<div class="row2" style="margin:-4px 0 14px"><button class="btn out sm" data-act="reativarId" data-id="${p.id}">Reativar</button><button class="btn dng sm" data-act="delId" data-id="${p.id}">Excluir</button></div>`).join(''):'<div class="empty">O arquivo está vazio.<br>Pacientes com alta aparecem aqui.</div>';
+}
+$('#q').addEventListener('input',renderList);
+$('#qa').addEventListener('input',renderArch);
+
+/* ================= EDITOR ================= */
+const ed=$('#view-edit');
+const hospField=p=>`<select data-f="${p}"><option value="">Selecione o hospital…</option>${HOSP.map(h=>`<option>${h}</option>`).join('')}</select><input data-f="${p}Outro" data-ho="${p}" placeholder="Digite o nome do hospital" style="margin-top:8px" hidden>`;
+
+function buildEditor(){
+ ed.innerHTML=`
+ <div class="banner" id="archBanner" hidden><span id="archInfo"></span><button class="btn sm" data-act="reativar">Reativar</button></div>
+
+ <section class="card"><h2>Paciente</h2>
+  <label class="f">Nome</label><input data-f="nome" placeholder="Nome do paciente" autocomplete="off">
+  <label class="f">Local onde o paciente se encontra</label>${hospField('hospital')}
+  <label class="f">Leito / setor (opcional)</label><input data-f="leito" placeholder="Ex.: UTI 4, Enfermaria 2">
+  <label class="f">De quem é o paciente</label>
+  <div class="seg">
+   <label><input type="radio" name="dono" data-f="dono" value="Danilo"><span>Danilo</span></label>
+   <label><input type="radio" name="dono" data-f="dono" value="Murillo"><span>Murillo</span></label>
+   <label><input type="radio" name="dono" data-f="dono" value="Grupo"><span>Grupo</span></label>
+  </div>
+ </section>
+
+ <section class="card"><h2>Diagnóstico</h2>
+  <label class="f">Categoria</label>
+  <select data-f="categoria"><option value="">Selecione…</option>${CATS.map(c=>`<option>${c[0]}</option>`).join('')}</select>
+  <label class="f">Diagnóstico</label><textarea data-f="diagnostico" placeholder="Descreva o diagnóstico"></textarea>
+  <label class="f">Exames (imagens)</label>
+  <div class="row2"><button class="btn" data-act="addCam">📷 Câmera</button><button class="btn out" data-act="addGal">Galeria</button></div>
+  <div class="thumbs" id="thumbs"></div>
+ </section>
+
+ <section class="card"><h2>Programação</h2>
+  <label class="f">Programação</label><textarea data-f="programacao" placeholder="Exames, interconsultas, plano…"></textarea>
+  <label class="sw"><input type="checkbox" data-f="cirurgia.ativa"><span>Cirurgia</span></label>
+  <div class="sub" id="cirBlock" hidden>
+   <label class="f" style="margin-top:0">Situação da cirurgia</label>
+   <select data-f="cirurgia.status"><option value="">Selecione…</option>${STATUS.map(s=>`<option>${s}</option>`).join('')}</select>
+   <div id="schedBlock" hidden>
+    <div class="row2">
+     <div><label class="f">Data</label><input type="date" data-f="cirurgia.data"></div>
+     <div><label class="f">Hora</label><input type="time" data-f="cirurgia.hora"></div>
+    </div>
+    <label class="f">Local da cirurgia</label>${hospField('cirurgia.hospital')}
+    <div id="calBtns" class="row2" style="margin-top:12px" hidden>
+     <button class="btn out sm" data-act="gcal">Google Agenda</button>
+     <button class="btn out sm" data-act="ics">Baixar .ics</button>
+    </div>
+    <div id="cirExtra" hidden>
+     <label class="f">Empresa que fornecerá o material</label><input data-f="cirurgia.empresa" placeholder="Nome da empresa">
+     <label class="f">Monitorização</label>
+     <select data-f="cirurgia.monit"><option value="">Selecione…</option><option>Sim</option><option>Não</option></select>
+     <div id="monitorWrap" hidden><label class="f">Quem irá monitorizar</label><input data-f="cirurgia.monitor" placeholder="Nome do monitorizador / empresa"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="card"><h2>Condutas</h2>
+  <label class="f">Nova conduta</label>
+  <textarea id="condNew" placeholder="Descreva a conduta tomada hoje"></textarea>
+  <button class="btn full" style="margin-top:8px" data-act="addCond">Adicionar conduta</button>
+  <div id="condList"></div>
+ </section>
+
+ <section class="card"><h2>Cirurgia realizada</h2>
+  <button class="btn out sm" data-act="copySched" style="margin-top:6px">Preencher com dados do agendamento</button>
+  <label class="f">Dia da cirurgia</label><input type="date" data-f="op.data">
+  <label class="f">Técnica utilizada</label><textarea data-f="op.tecnica" style="min-height:70px"></textarea>
+  <label class="f">Empresa que forneceu o material</label><input data-f="op.empresa">
+  <label class="f">Onde o paciente foi operado</label>${hospField('op.hospital')}
+ </section>
+
+ <section class="card"><h2>Desfecho</h2><div id="desfBox"></div></section>
+
+ <section class="card" id="altaBox"><h2>Alta</h2>
+  <p class="hint">Ao confirmar, o paciente sai da lista e vai para a aba Arquivo.</p>
+  <div class="row2">
+   <button class="btn out" data-act="alta" data-tipo="Alta hospitalar">Alta hospitalar</button>
+   <button class="btn out" data-act="alta" data-tipo="Alta da equipe">Alta da equipe</button>
+  </div>
+ </section>`;
+}
+
+function fillEl(root){
+ root.querySelectorAll('[data-f]').forEach(el=>{
+  const v=getPath(cur,el.dataset.f);
+  if(el.type==='checkbox')el.checked=!!v;
+  else if(el.type==='radio')el.checked=(el.value===v);
+  else el.value=v==null?'':v;
+ });
+}
+const show=(s,on)=>{const e=$(s);if(e)e.hidden=!on};
+
+function updateVis(){
+ const c=cur.cirurgia;
+ show('#cirBlock',c.ativa);
+ show('#schedBlock',c.ativa&&c.status==='Agendado');
+ const ok=c.ativa&&c.status==='Agendado'&&c.data&&c.hora;
+ show('#calBtns',ok);show('#cirExtra',ok);show('#monitorWrap',ok&&c.monit==='Sim');
+ ed.querySelectorAll('[data-ho]').forEach(i=>{i.hidden=getPath(cur,i.dataset.ho)!=='Outros'});
+ show('#archBanner',!!cur.arquivado);
+ if(cur.arquivado)$('#archInfo').textContent=`${cur.arquivado.tipo} em ${fmtDT(cur.arquivado.ts)}`;
+ show('#altaBox',!cur.arquivado&&!!cur.nome.trim());
+}
+function renderDesf(){
+ const g=groupOf(cur.categoria),box=$('#desfBox');
+ if(!g){box.innerHTML='<p class="hint">Selecione a categoria do diagnóstico para exibir as escalas de desfecho.</p>';return}
+ const L=g==='cranio'?SC_CR:SC_SP;
+ box.innerHTML=`<div class="ttl2">${g==='cranio'?'Desfecho – Crânio':'Desfecho – Coluna'}</div>
+ <div class="desf-h"><span></span><span>Pré-op</span><span>Pós-op</span></div>`+
+ L.map(([k,l,mn,mx,st])=>`<div class="desf-r"><label>${l}<small>${mn} a ${mx}</small></label>
+  <input type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" data-f="desf.${k}.pre">
+  <input type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" data-f="desf.${k}.pos"></div>`).join('')+
+ `<label class="f">Observações do desfecho</label><textarea data-f="desf.obs" style="min-height:70px"></textarea>`;
+ fillEl(box);
+}
+function renderImgs(){
+ $('#thumbs').innerHTML=cur.imgs.length?cur.imgs.map((m,i)=>`<button class="th" data-act="imgOpen" data-i="${i}"><img src="${m.data}" alt=""></button>`).join(''):'';
+ if(!cur.imgs.length)$('#thumbs').innerHTML='<p class="hint" style="grid-column:1/-1">Nenhuma imagem adicionada.</p>';
+}
+function renderCond(){
+ const L=[...cur.condutas].sort((a,b)=>b.ts-a.ts);
+ $('#condList').innerHTML=L.map(c=>`<div class="cd"><div class="cd-h"><span>${fmtDT(c.ts)}</span><span><button class="lnk" data-act="condEdit" data-id="${c.id}">editar</button><button class="lnk dng" data-act="condDel" data-id="${c.id}">excluir</button></span></div><div>${esc(c.texto).replace(/\n/g,'<br>')}</div></div>`).join('')||'<p class="hint">Nenhuma conduta registrada.</p>';
+}
+function openEdit(p){
+ cur=p||newPatient();
+ fillEl(ed);renderImgs();renderCond();renderDesf();updateVis();
+ $('#condNew').value='';
+ $('#ttl').textContent=cur.nome||'Novo paciente';
+ $('#saved').textContent=p?'':'Informe o nome';
+ go('edit');
+}
+
+function onChange(f){
+ if(f==='categoria')renderDesf();
+ if(f==='nome')$('#ttl').textContent=cur.nome||'Novo paciente';
+ updateVis();scheduleSave();
+}
+function handler(e){
+ const t=e.target,f=t.dataset&&t.dataset.f;if(!f||!cur)return;
+ if(t.type==='radio'&&!t.checked)return;
+ setPath(cur,f,t.type==='checkbox'?t.checked:t.value);
+ onChange(f);
+}
+ed.addEventListener('input',handler);
+ed.addEventListener('change',handler);
+
+function scheduleSave(){
+ if(!cur)return;
+ if(!cur.nome.trim()){$('#saved').textContent='Informe o nome';return}
+ $('#saved').textContent='Salvando…';
+ clearTimeout(saveT);saveT=setTimeout(flush,500);
+}
+async function flush(){
+ clearTimeout(saveT);saveT=null;
+ if(!cur||!cur.nome.trim())return;
+ cur.upd=Date.now();
+ try{await DB.put(cur);if(!P.includes(cur))P.push(cur);$('#saved').textContent='Salvo ✓'}
+ catch(e){$('#saved').textContent='Erro ao salvar';toast('Erro ao salvar. Espaço do aparelho pode estar cheio.')}
+}
+
+/* ================= GOOGLE AGENDA ================= */
+function evtTimes(){const c=cur.cirurgia,[y,m,d]=c.data.split('-'),[hh,mm]=c.hora.split(':');const s=new Date(+y,+m-1,+d,+hh,+mm);return{start:s,end:new Date(s.getTime()+CONFIG.DURACAO_H*3600e3)}}
+function evtInfo(){
+ const c=cur.cirurgia;
+ return{title:`Cirurgia – ${cur.nome}`,loc:hospLabel(c.hospital,c.hospitalOutro),
+  desc:[`Diagnóstico: ${cur.diagnostico||cur.categoria||'-'}`,`Responsável: ${cur.dono}`,`Material: ${c.empresa||'-'}`,`Monitorização: ${c.monit||'-'}${c.monit==='Sim'&&c.monitor?' ('+c.monitor+')':''}`].join('\n')};
+}
+const fmtL=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+const fmtU=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+function gcalLink(){const {start,end}=evtTimes(),i=evtInfo();
+ return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(i.title)}&dates=${fmtL(start)}/${fmtL(end)}&ctz=${CONFIG.TZ}&details=${encodeURIComponent(i.desc)}&location=${encodeURIComponent(i.loc)}`}
+let gTok=null,gExp=0;
+function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function gToken(){
+ if(gTok&&Date.now()<gExp)return gTok;
+ await loadGIS();
+ return new Promise((res,rej)=>{
+  const tc=google.accounts.oauth2.initTokenClient({client_id:CONFIG.GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/calendar.events',
+   callback:r=>{if(r.error)return rej(r);gTok=r.access_token;gExp=Date.now()+(r.expires_in-60)*1000;res(gTok)}});
+  tc.requestAccessToken({prompt:gTok?'':'consent'});
+ });
+}
+async function addToGoogle(){
+ if(!CONFIG.GOOGLE_CLIENT_ID){window.open(gcalLink(),'_blank');return}
+ const {start,end}=evtTimes(),i=evtInfo(),c=cur.cirurgia;
+ try{
+  const t=await gToken();
+  const body={summary:i.title,location:i.loc,description:i.desc,start:{dateTime:start.toISOString(),timeZone:CONFIG.TZ},end:{dateTime:end.toISOString(),timeZone:CONFIG.TZ}};
+  const id=c.gcalId;
+  const r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events'+(id?'/'+id:''),{method:id?'PATCH':'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();c.gcalId=j.id;scheduleSave();
+  toast(id?'Evento atualizado no Google Agenda':'Evento criado no Google Agenda');
+ }catch(e){toast('Não foi possível usar a integração. Abrindo o Google Agenda…');window.open(gcalLink(),'_blank')}
+}
+function downloadIcs(){
+ const {start,end}=evtTimes(),i=evtInfo();
+ const e=s=>String(s).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n');
+ const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//NeuroCir//PT','BEGIN:VEVENT',`UID:${cur.id}@neurocir`,`DTSTAMP:${fmtU(new Date())}`,`DTSTART:${fmtU(start)}`,`DTEND:${fmtU(end)}`,`SUMMARY:${e(i.title)}`,`LOCATION:${e(i.loc)}`,`DESCRIPTION:${e(i.desc)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+ dl(new Blob([txt],{type:'text/calendar'}),'cirurgia.ics');
+}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+/* ================= CÂMERA ================= */
+let camStream=null,camFacing='environment';
+async function camStart(){
+ camStop();
+ camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing},width:{ideal:2560},height:{ideal:1920}},audio:false});
+ const v=$('#vid');v.srcObject=camStream;await v.play();
+}
+function camStop(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null}
+async function loadFile(file){
+ if(!file)return;
+ const img=new Image();
+ img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);URL.revokeObjectURL(img.src);openScanner(c)};
+ img.onerror=()=>toast('Não foi possível abrir a imagem');
+ img.src=URL.createObjectURL(file);
+}
+$('#fileCam').addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''});
+$('#fileGal').addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''});
+
+/* ================= SCANNER ================= */
+const SC={src:null,pts:[],scale:1,drag:-1};
+const scv=$('#scCv');
+function resetPts(full){
+ const w=SC.src.width,h=SC.src.height,mx=full?0:w*.06,my=full?0:h*.06;
+ SC.pts=[[mx,my],[w-mx,my],[w-mx,h-my],[mx,h-my]];
+}
+function layout(){
+ const wr=$('#scWrap'),mw=wr.clientWidth-20,mh=wr.clientHeight-20;
+ SC.scale=Math.min(mw/SC.src.width,mh/SC.src.height);
+ scv.width=Math.round(SC.src.width*SC.scale);scv.height=Math.round(SC.src.height*SC.scale);
+ scv.style.width=scv.width+'px';scv.style.height=scv.height+'px';
+ drawSc();
+}
+function drawSc(){
+ const c=scv.getContext('2d'),s=SC.scale,W=scv.width,H=scv.height;
+ c.clearRect(0,0,W,H);c.drawImage(SC.src,0,0,W,H);
+ const p=SC.pts.map(q=>[q[0]*s,q[1]*s]);
+ c.beginPath();c.rect(0,0,W,H);c.moveTo(p[0][0],p[0][1]);p.slice(1).forEach(q=>c.lineTo(q[0],q[1]));c.closePath();
+ c.fillStyle='rgba(0,0,0,.45)';c.fill('evenodd');
+ c.beginPath();c.moveTo(p[0][0],p[0][1]);p.slice(1).forEach(q=>c.lineTo(q[0],q[1]));c.closePath();
+ c.lineWidth=2;c.strokeStyle='#3fa0ff';c.stroke();
+ p.forEach(q=>{c.beginPath();c.arc(q[0],q[1],14,0,7);c.fillStyle='rgba(255,255,255,.9)';c.fill();c.strokeStyle='#0b5ed7';c.lineWidth=3;c.stroke()});
+}
+function openScanner(canvas){
+ const r=Math.min(1,2200/Math.max(canvas.width,canvas.height));
+ const c=document.createElement('canvas');c.width=Math.round(canvas.width*r);c.height=Math.round(canvas.height*r);
+ c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);
+ SC.src=c;resetPts(false);
+ $('#scEnh').checked=false;
+ $('#ovSc').classList.add('on');
+ requestAnimationFrame(layout);
+}
+window.addEventListener('resize',()=>{if($('#ovSc').classList.contains('on'))layout()});
+function ptr(e){const r=scv.getBoundingClientRect();return[(e.clientX-r.left)*(scv.width/r.width)/SC.scale,(e.clientY-r.top)*(scv.height/r.height)/SC.scale]}
+scv.addEventListener('pointerdown',e=>{
+ const[x,y]=ptr(e);let best=-1,bd=1e9;
+ SC.pts.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y)*SC.scale;if(d<bd){bd=d;best=i}});
+ if(bd<70){SC.drag=best;scv.setPointerCapture(e.pointerId);e.preventDefault()}
+});
+scv.addEventListener('pointermove',e=>{
+ if(SC.drag<0)return;const[x,y]=ptr(e);
+ SC.pts[SC.drag]=[Math.max(0,Math.min(SC.src.width,x)),Math.max(0,Math.min(SC.src.height,y))];drawSc();
+});
+['pointerup','pointercancel'].forEach(t=>scv.addEventListener(t,()=>{SC.drag=-1}));
+
+function solve(A,b){
+ const n=8;for(let i=0;i<n;i++)A[i].push(b[i]);
+ for(let c=0;c<n;c++){
+  let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+  [A[c],A[p]]=[A[p],A[c]];
+  const pv=A[c][c]||1e-12;for(let j=c;j<=n;j++)A[c][j]/=pv;
+  for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c];if(!f)continue;for(let j=c;j<=n;j++)A[r][j]-=f*A[c][j]}
+ }
+ return A.map(r=>r[n]);
+}
+function homography(s,d){
+ const A=[],b=[];
+ for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=d[i];
+  A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);
+  A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+ return solve(A,b);
+}
+function warp(src,pts,maxDim){
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ let w=Math.max(dist(pts[0],pts[1]),dist(pts[3],pts[2])),h=Math.max(dist(pts[0],pts[3]),dist(pts[1],pts[2]));
+ const r=Math.min(1,maxDim/Math.max(w,h));w=Math.max(20,Math.round(w*r));h=Math.max(20,Math.round(h*r));
+ const H=homography([[0,0],[w,0],[w,h],[0,h]],pts);
+ const sw=src.width,sh=src.height,sd=src.getContext('2d').getImageData(0,0,sw,sh).data;
+ const out=document.createElement('canvas');out.width=w;out.height=h;
+ const ox=out.getContext('2d'),od=ox.createImageData(w,h),o=od.data;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const den=H[6]*x+H[7]*y+1;
+  let u=(H[0]*x+H[1]*y+H[2])/den,v=(H[3]*x+H[4]*y+H[5])/den;
+  u=Math.min(Math.max(u,0),sw-1.001);v=Math.min(Math.max(v,0),sh-1.001);
+  const x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,a=(y0*sw+x0)*4,b=a+4,c=a+sw*4,d=c+4,i=(y*w+x)*4;
+  for(let k=0;k<3;k++)o[i+k]=sd[a+k]*(1-fx)*(1-fy)+sd[b+k]*fx*(1-fy)+sd[c+k]*(1-fx)*fy+sd[d+k]*fx*fy;
+  o[i+3]=255;
+ }
+ ox.putImageData(od,0,0);return out;
+}
+function enhance(cv){
+ const x=cv.getContext('2d'),im=x.getImageData(0,0,cv.width,cv.height),d=im.data,h=new Uint32Array(256);
+ for(let i=0;i<d.length;i+=4)h[(d[i]*.299+d[i+1]*.587+d[i+2]*.114)|0]++;
+ const tot=d.length/4;let a=0,lo=0,hi=255;
+ for(let i=0;i<256;i++){a+=h[i];if(a>=tot*.01){lo=i;break}}
+ a=0;for(let i=255;i>=0;i--){a+=h[i];if(a>=tot*.01){hi=i;break}}
+ if(hi-lo<20)return;const k=255/(hi-lo);
+ for(let i=0;i<d.length;i+=4){d[i]=(d[i]-lo)*k;d[i+1]=(d[i+1]-lo)*k;d[i+2]=(d[i+2]-lo)*k}
+ x.putImageData(im,0,0);
+}
+
+/* ================= AÇÕES ================= */
+let lbIdx=-1;
+const ACT={
+ tab:el=>go(el.dataset.tab),
+ flt:el=>{flt=el.dataset.v;renderList()},
+ new:()=>openEdit(null),
+ open:el=>openEdit(P.find(p=>p.id===el.dataset.id)),
+ back:async()=>{await flush();if(cur&&!cur.nome.trim())cur=null;cur=null;go(prevTab)},
+ addCam:async()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){$('#fileCam').click();return}
+  $('#ovCam').classList.add('on');
+  try{await camStart()}
+  catch(e){$('#ovCam').classList.remove('on');toast('Não consegui abrir a câmera interna. Verifique a permissão do navegador.');$('#fileCam').click()}
+ },
+ addGal:()=>$('#fileGal').click(),
+ camClose:()=>{camStop();$('#ovCam').classList.remove('on')},
+ camFlip:async()=>{camFacing=camFacing==='environment'?'user':'environment';try{await camStart()}catch(e){toast('Não foi possível trocar de câmera')}},
+ camShot:()=>{
+  const v=$('#vid');if(!v.videoWidth)return;
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  camStop();$('#ovCam').classList.remove('on');openScanner(c);
+ },
+ scCancel:()=>$('#ovSc').classList.remove('on'),
+ scRot:()=>{const o=SC.src,c=document.createElement('canvas');c.width=o.height;c.height=o.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(o,0,0);SC.src=c;resetPts(false);layout()},
+ scFull:()=>{resetPts(true);drawSc()},
+ scOk:()=>{
+  const out=warp(SC.src,SC.pts,1600);if($('#scEnh').checked)enhance(out);
+  cur.imgs.push({id:uid(),ts:Date.now(),data:out.toDataURL('image/jpeg',.85)});
+  $('#ovSc').classList.remove('on');renderImgs();scheduleSave();toast('Imagem adicionada');
+ },
+ imgOpen:el=>{lbIdx=+el.dataset.i;$('#lbImg').src=cur.imgs[lbIdx].data;$('#ovLb').classList.add('on')},
+ lbClose:()=>$('#ovLb').classList.remove('on'),
+ lbDel:()=>{if(!confirm('Excluir esta imagem?'))return;cur.imgs.splice(lbIdx,1);$('#ovLb').classList.remove('on');renderImgs();scheduleSave()},
+ lbDl:async()=>{const b=await (await fetch(cur.imgs[lbIdx].data)).blob();dl(b,`exame-${cur.nome.replace(/\s+/g,'_')}-${lbIdx+1}.jpg`)},
+ addCond:()=>{
+  const t=$('#condNew').value.trim();if(!t)return;
+  cur.condutas.push({id:uid(),ts:Date.now(),texto:t});$('#condNew').value='';renderCond();scheduleSave();
+ },
+ condDel:el=>{if(!confirm('Excluir esta conduta?'))return;cur.condutas=cur.condutas.filter(c=>c.id!==el.dataset.id);renderCond();scheduleSave()},
+ condEdit:el=>{const c=cur.condutas.find(x=>x.id===el.dataset.id);const t=prompt('Editar conduta',c.texto);if(t!==null&&t.trim()){c.texto=t.trim();renderCond();scheduleSave()}},
+ copySched:()=>{
+  const c=cur.cirurgia;
+  Object.assign(cur.op,{data:c.data||cur.op.data,empresa:c.empresa||cur.op.empresa,hospital:c.hospital||cur.op.hospital,hospitalOutro:c.hospitalOutro||cur.op.hospitalOutro});
+  fillEl(ed);updateVis();scheduleSave();toast('Dados copiados do agendamento');
+ },
+ gcal:()=>addToGoogle(),
+ ics:()=>downloadIcs(),
+ alta:async el=>{
+  const tipo=el.dataset.tipo;if(!cur.nome.trim())return;
+  if(!confirm(`Registrar "${tipo}" para ${cur.nome}?\nO paciente sairá da lista e irá para a aba Arquivo.`))return;
+  cur.arquivado={tipo,ts:Date.now()};await flush();cur=null;go('arch');toast(tipo+' registrada. Paciente enviado ao Arquivo.');
+ },
+ reativar:async()=>{cur.arquivado=null;await flush();cur=null;go('list');toast('Paciente reativado')},
+ reativarId:async el=>{const p=P.find(x=>x.id===el.dataset.id);p.arquivado=null;p.upd=Date.now();await DB.put(p);renderArch();toast('Paciente reativado')},
+ delId:async el=>{const p=P.find(x=>x.id===el.dataset.id);if(!confirm(`Excluir definitivamente ${p.nome}? Isso não pode ser desfeito.`))return;await DB.del(p.id);P=P.filter(x=>x!==p);renderArch()},
+ export:()=>{dl(new Blob([JSON.stringify(P)],{type:'application/json'}),`neurocirurgia-backup-${new Date().toISOString().slice(0,10)}.json`);toast('Backup exportado')},
+ import:()=>$('#fileImp').click()
+};
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el)return;
+ const f=ACT[el.dataset.act];if(f)f(el);
+});
+$('#fileImp').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  const arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0;
+  for(const raw of arr){const p=norm(raw);await DB.put(p);const i=P.findIndex(x=>x.id===p.id);if(i>=0)P[i]=p;else P.push(p)}
+  toast(`${arr.length} paciente(s) importado(s)`);renderList();
+ }catch(err){toast('Arquivo de backup inválido')}
+});
+
+/* ================= PWA ================= */
+(function(){
+ const mk=n=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#0b5ed7';x.fillRect(0,0,n,n);x.fillStyle='#fff';x.font=`bold ${n*.48}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('NC',n/2,n/2+n*.03);return c.toDataURL('image/png')};
+ $('#appleIcon').href=mk(180);
+ const m={name:'Neurocirurgia – Pacientes',short_name:'NeuroCir',start_url:location.href.split('#')[0],display:'standalone',background_color:'#f2f5f9',theme_color:'#0b5ed7',lang:'pt-BR',
+  icons:[{src:mk(192),sizes:'192x192',type:'image/png'},{src:mk(512),sizes:'512x512',type:'image/png'}]};
+ const l=document.createElement('link');l.rel='manifest';
+ l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
+ document.head.appendChild(l);
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+})();
+
+/* ================= INÍCIO ================= */
+(async()=>{
+ try{await DB.open();P=(await DB.all()).map(norm)}catch(e){toast('Armazenamento local indisponível neste navegador');P=[]}
+ buildEditor();go('list');
+})();
+</script>
+</body>
+</html>
