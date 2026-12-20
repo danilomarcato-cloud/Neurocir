@@ -38,6 +38,15 @@ section.card h2{font-size:16px;margin:0 0 4px;color:var(--pri)}
 .b{font-size:12px;padding:3px 9px;border-radius:999px;background:#e8edf3;color:#37475a}
 .b.Danilo{background:#dbe8ff;color:#0b4db5}.b.Murillo{background:#eadbff;color:#5b2aa8}.b.Grupo{background:#e3e7ec}
 .b.ok{background:#d7f3e3;color:#12703d}.b.warn{background:#fff0d2;color:#8a5600}
+.pc.g0{background:#e3efff;border-left:7px solid #1e6fe0}
+.pc.g1{background:#fff7cc;border-left:7px solid #f2c200}
+.pc.g2{background:#ffe1e1;border-left:7px solid #d33a3a}
+.pc.g3{background:#2b2f36;color:#fff;border-left:7px solid #000}
+.pc.g3 .s{color:#c9d1db}
+.b.gv0{background:#1e6fe0;color:#fff}
+.b.gv1{background:#f2c200;color:#3d3000}
+.b.gv2{background:#d33a3a;color:#fff}
+.b.gv3{background:#000;color:#fff;border:1px solid #fff}
 .hint{color:var(--mut);font-size:14px;margin:8px 0}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
 .btn{padding:13px 16px;border:0;border-radius:12px;background:var(--pri);color:#fff;font:inherit;font-weight:600;cursor:pointer}
@@ -221,10 +230,11 @@ const groupOf=c=>(CATS.find(x=>x[0]===c)||[])[1];
 const SC_CR=[['mrs','Rankin modificada (mRS)',0,6,1],['barthel','Barthel',0,100,5],['moca','MoCA',0,30,1],['mmse','Mini Mental (MEEM)',0,30,1]];
 const SC_SP=[['vas','VAS (dor)',0,10,1],['oswestry','Oswestry (%)',0,100,1],['ndi','NDI (%)',0,100,1],['nurick','Nurick',0,5,1],['mjoa','mJOA',0,18,1]];
 const STATUS=['Solicitar cirurgia','Aguardando liberação','Aguardando agendamento','Agendado'];
+const GRAV=['Leve','Moderado','Grave','Muito grave'];
 const hospLabel=(h,o)=>h==='Outros'?(o||'Outros'):(h||'');
 
 const newPatient=()=>({id:uid(),criado:Date.now(),upd:Date.now(),nome:'',hospital:'',hospitalOutro:'',leito:'',dono:'Grupo',
- categoria:'',diagnostico:'',imgs:[],programacao:'',
+ categoria:'',diagnostico:'',gravidade:'',atencao:false,imgs:[],programacao:'',
  cirurgia:{ativa:false,status:'',data:'',hora:'',hospital:'',hospitalOutro:'',empresa:'',monit:'',monitor:'',gcalId:''},
  condutas:{},op:{data:'',tecnica:'',empresa:'',hospital:'',hospitalOutro:''},desf:{},arquivado:null});
 const norm=p=>{
@@ -354,11 +364,11 @@ function cardHTML(p,arch){
  if(p.op.data)sb=`<span class="b ok">Operado em ${fmtD(p.op.data)}</span>`;
  else if(c.ativa&&c.status)sb=`<span class="b warn">${esc(c.status)}${c.status==='Agendado'&&c.data?' · '+fmtD(c.data)+(c.hora?' '+c.hora:''):''}</span>`;
  const loc=[hospLabel(p.hospital,p.hospitalOutro),p.leito].filter(Boolean).join(' · ');
- return `<button class="card pc" data-act="open" data-id="${p.id}">
-  <div class="n">${esc(p.nome)}</div>
+ const gi=GRAV.indexOf(p.gravidade);
+ return `<button class="card pc ${gi>=0?'g'+gi:''}" data-act="open" data-id="${p.id}">
+  <div class="n">${p.atencao?'🚨 ':''}${esc(p.nome)}</div>
   <div class="s">${esc(loc)||'Local não informado'}</div>
-  <div class="badges"><span class="b ${p.dono}">${p.dono}</span>${p.categoria?`<span class="b">${esc(p.categoria)}</span>`:''}${sb}
-  ${arch&&p.arquivado?`<span class="b">${esc(p.arquivado.tipo)} · ${fmtDT(p.arquivado.ts)}</span>`:''}</div></button>`;
+  <div class="badges"><span class="b ${p.dono}">${p.dono}</span>${gi>=0?`<span class="b gv${gi}">${p.gravidade}</span>`:''}${p.categoria?`<span class="b">${esc(p.categoria)}</span>`:''}${sb}  ${arch&&p.arquivado?`<span class="b">${esc(p.arquivado.tipo)} · ${fmtDT(p.arquivado.ts)}</span>`:''}</div></button>`;
 }
 function match(p,q){q=q.toLowerCase().trim();if(!q)return true;
  return [p.nome,p.leito,hospLabel(p.hospital,p.hospitalOutro),p.diagnostico,p.categoria].join(' ').toLowerCase().includes(q)}
@@ -398,6 +408,9 @@ function buildEditor(){
   <label class="f">Categoria</label>
   <select data-f="categoria"><option value="">Selecione…</option>${CATS.map(c=>`<option>${c[0]}</option>`).join('')}</select>
   <label class="f">Diagnóstico</label><textarea data-f="diagnostico" placeholder="Descreva o diagnóstico"></textarea>
+  <label class="f">Gravidade</label>
+  <select data-f="gravidade"><option value="">Não classificado</option><option value="Leve">🔵 Leve</option><option value="Moderado">🟡 Moderado</option><option value="Grave">🔴 Grave</option><option value="Muito grave">⚫ Muito grave</option></select>
+  <label class="sw"><input type="checkbox" data-f="atencao"><span>🚨 Precisa de atenção</span></label>
   <label class="f">Exames (imagens)</label>
   <button class="btn full" data-act="addImg">Adicionar imagem (foto ou galeria)</button>
   <div class="thumbs" id="thumbs"></div>
